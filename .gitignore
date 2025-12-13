@@ -1,0 +1,7 @@
+*.swp
+*.map
+*.rbt
+__pycache__/
+*.pickle
+.env/
+.venv/
