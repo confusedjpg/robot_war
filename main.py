@@ -32,8 +32,6 @@ class Robot:
     model = None
     mines = []
     
-    visibility_radius = visibility_radius
-    
     def __init__(self, player, initial_energy, visibility_radius, model):
         self.model = model
 
@@ -47,7 +45,9 @@ class Robot:
         self.model.map[self.y][self.x] = self.state
 
         self.path = player.path
-        self.script = self.load_script(self.path)
+        self.emergency_protocol, self.script = self.load_script(self.path)
+        self.length = len(self.script)
+        self.line = 0
 
         self.energy = initial_energy
 
@@ -56,8 +56,19 @@ class Robot:
     def load_script(self, path):
         with open(path, 'r') as f:
             raw = [line[:-1] for line in f.readlines()]
-        return raw
+        return raw[0], raw[1:]
+    
+    def execute_step(self):
+        line = self.script[self.line].split(' ')
+        
+        if line[0] in "AL MI IN PS FT TH TV":
+            eval(f"self.{line[0]}()")
+        elif line[0] == "DD":
+            self.DD(line[1])
+        elif line[0] == "TT":
+            self.TT(line[1], line[2])
 
+        self.line = (self.line + 1) % self.length
 
     def display(self):
         v = Robot.view
@@ -77,6 +88,14 @@ class Robot:
         self.x = nx
         self.y = ny
 
+    def check_energy(self):
+        # TODO: check energy levels before any action
+        # if there's not enough energy, skip it
+        # if energy levels reach 0, 
+        # or if there's not enough energy for ANY action in the script
+        # then it's over
+        pass
+
     def check_mine(self, x, y):
         ITS_THERE = self.model.map[y][x] == 'm'
         mine = (x, y)
@@ -88,7 +107,7 @@ class Robot:
                     if mine in rbt.mines:
                         rbt.mines.remove(mine)
 
-                # TODO: replace current line with circuit de secours
+                self.script[self.line] = self.emergency_protocol
                 self.energy -= 200
 
             Robot.mines.remove(mine)
@@ -137,7 +156,7 @@ class Robot:
     def distance(self, other):
         return dist((self.x, self.y), (other.x, other.y))
 
-    def PS_FT(self, mode="PS"):
+    def PS(self, mode="PS"):
         # PS = follow closest
         # FT = run bro
         self.energy -= 4
@@ -156,6 +175,9 @@ class Robot:
         if self.is_free(nx, ny) or self.check_mine(nx, ny):
             self.update_pos(nx, ny)
 
+    def FT(self):
+        self.PS(mode="FT")
+
     def TT(self, if_close, if_far):
         self.energy -= 4
         others = Robot.model.robots.copy()
@@ -166,14 +188,14 @@ class Robot:
             if self.distance(rbt) < self.distance(closest):
                 closest = rbt
 
-        if self.distance(closest) <= Robot.visibility_radius:
-            # do if_close
-            pass
+        if self.distance(closest) <= self.model.visibility_radius:
+            eval(f"self.{if_close}()")
         else:
-            # do if_far
-            pass
+            eval(f"self.{if_far}()")
 
-    def TV_TH(self, mode="TV"):
+    def TV(self, mode="TV"):
+        # TV: vertical shot
+        # TH: horizontal shot
         self.energy -= 3
 
         m = self.model
@@ -202,6 +224,8 @@ class Robot:
                         rbt.remove(mine)
                 Robot.mines.remove(mine)
 
+    def TH(self):
+        self.TV(mode="TH")
 
 
 
@@ -209,13 +233,13 @@ class Model:
     def __init__(self, config_model):
         cm = config_model
         self.map_path = cm.map_path
-        self.map_width = cm.map_width
-        self.map_height = cm.map_height
+        self.map_width = int(cm.map_width)
+        self.map_height = int(cm.map_height)
         self.map = self.load_map()
 
-        self.player_count = cm.player_count
-        self.initial_energy = cm.initial_energy
-        self.visibility_radius = cm.visibility_radius
+        self.player_count = int(cm.player_count)
+        self.initial_energy = int(cm.initial_energy)
+        self.visibility_radius = int(cm.visibility_radius)
 
         self.robots = [Robot(player, self.initial_energy, self.visibility_radius, self) for player in cm.players]
 
@@ -282,8 +306,10 @@ class Controller:
         self.running_time = 0
 
         # in ms
-        self.running_delta = 100
+        self.running_delta = 500
         self.frame_delta = 1
+
+        self.current_player = 0
 
         Robot.model = model
         Robot.view = view
@@ -338,15 +364,9 @@ class Controller:
         if not self.running:
             return
 
-        if randrange(0, 100) > 80:
-            self.model.robots[0].PS_FT("FT")
-        self.model.robots[1].AL()
-        if randrange(0, 100) > 80:
-            self.model.robots[1].MI()
+        self.model.robots[self.current_player].execute_step()
 
-        for rbt in self.model.robots:
-            print(f"{rbt.name}: {rbt.energy}")
-
+        self.current_player = (self.current_player + 1) % self.model.player_count
         v.root.after(self.running_delta, self.game_step)
 
 model = Model(c_model)

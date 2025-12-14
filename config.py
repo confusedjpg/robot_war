@@ -172,7 +172,7 @@ class PlayersSection:
             
     def update_visibility_radius(self, new):
         if self.parent.controller:
-            self.parent.controller.update_visibility_radius(new)
+            self.parent.controller.update_visibility_radius(int(new))
 
     def update_player_count(self, new_count):
         if self.parent.controller:
