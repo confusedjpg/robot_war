@@ -12,4 +12,4 @@ La consommation d'énergie n'est pas prise en compte encore, les robots ne s'arr
 
 J'ai passé à peu près 4j sur la partie configuration + 2j sur la partie gameplay...
 
-(je me suis un peu attaché au projet, donc je vais continuer à le mettre à jour [ici](https://github.com/confusedjpg/robot_war si cela vous intéresse))
+(je me suis un peu attaché au projet, donc je vais continuer à le mettre à jour [ici](https://github.com/confusedjpg/robot_war) si cela vous intéresse)
