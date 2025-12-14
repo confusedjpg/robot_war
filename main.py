@@ -8,18 +8,19 @@ from math import sqrt, dist
 
 from gen_map import print_grid
 
-#c_model = config.configure()
+import config
+c_model = config.configure()
 
-# NOTE: remove after testing.
-import pickle
-c_model = None
-with open("model.pickle", "rb") as f:
-    c_model = pickle.load(f)
-
-def obj_attrs(obj):
-    for attr in obj.__static_attributes__:
-        print(f"{attr}:", eval(f"c_model.{attr}"))
-obj_attrs(c_model)
+# NOTE: for testing
+#import pickle
+#c_model = None
+#with open("model.pickle", "rb") as f:
+#    c_model = pickle.load(f)
+#
+#def obj_attrs(obj):
+#    for attr in obj.__static_attributes__:
+#        print(f"{attr}:", eval(f"c_model.{attr}"))
+#obj_attrs(c_model)
 ############################
 
 def sign(x):
@@ -165,8 +166,11 @@ class Robot:
 
         closest = others[0]
         for rbt in others[1:]:
-            if self.distance(rbt) < self.distance(closest):
+            if rbt.state != 'i' and (self.distance(rbt) < self.distance(closest)):
                 closest = rbt
+        
+        if closest.state == 'i':
+            return
         
         direction = (1 if mode == "PS" else -1)
         nx = self.x + direction * sign(closest.x - self.x)
@@ -185,8 +189,11 @@ class Robot:
 
         closest = others[0]
         for rbt in others[1:]:
-            if self.distance(rbt) < self.distance(closest):
+            if rbt.state != 'i' and self.distance(rbt) < self.distance(closest):
                 closest = rbt
+
+        if closest.state == 'i':
+            return
 
         if self.distance(closest) <= self.model.visibility_radius:
             eval(f"self.{if_close}()")

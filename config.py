@@ -268,7 +268,7 @@ class Controller:
         # TODO: finish the map generation script!!!
         raw = None
 
-        # TODO: here, we reset the position of each player (because we changed the map)
+        # FIXME: here, we reset the position of each player (because we changed the map)
         # HOWEVER, we need to reset the position shown on each player's position selector button
         # so change each StringVar attached to them, and idk how
 
