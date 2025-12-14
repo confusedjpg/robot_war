@@ -31,6 +31,9 @@ class Robot:
     view = None
     model = None
     mines = []
+    
+    visibility_radius = visibility_radius
+    
     def __init__(self, player, initial_energy, visibility_radius, model):
         self.model = model
 
@@ -47,7 +50,6 @@ class Robot:
         self.script = self.load_script(self.path)
 
         self.energy = initial_energy
-        self.visibility_radius = visibility_radius
 
         self.mines = []
 
@@ -153,6 +155,54 @@ class Robot:
 
         if self.is_free(nx, ny) or self.check_mine(nx, ny):
             self.update_pos(nx, ny)
+
+    def TT(self, if_close, if_far):
+        self.energy -= 4
+        others = Robot.model.robots.copy()
+        others.remove(self)
+
+        closest = others[0]
+        for rbt in others[1:]:
+            if self.distance(rbt) < self.distance(closest):
+                closest = rbt
+
+        if self.distance(closest) <= Robot.visibility_radius:
+            # do if_close
+            pass
+        else:
+            # do if_far
+            pass
+
+    def TV_TH(self, mode="TV"):
+        self.energy -= 3
+
+        m = self.model
+        direction = choice([-1, 1])
+        
+        x, y = self.x, self.y
+        while m.map[y][x] == ' ':
+            if mode == "TV":
+                y += direction
+            else:
+                x += direction
+
+        if m.map[y][x] in "ri":
+            for rbt in m.robots:
+                if rbt.x == x and rbt.y == y:
+                    rbt.energy -= 20
+                    break
+
+        elif m.map[y][x] == 'm':
+            mine = (x, y)
+            if mine not in self.mines:
+                m.map[y][x] = ' '
+
+                for rbt in m.robots:
+                    if mine in rbt.mines:
+                        rbt.remove(mine)
+                Robot.mines.remove(mine)
+
+
 
 
 class Model:
