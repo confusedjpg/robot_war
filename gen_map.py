@@ -100,6 +100,12 @@ def fill_grid(width, height):
 
     return grid
 
+def import_grid(path):
+    with open(path, 'r') as f:
+        grid = [list(line[:-1]) for line in f.readlines()]
+
+    return grid
+
 def save_grid(grid, path=None):
     if not path:
         d = datetime.datetime.now()
